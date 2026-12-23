@@ -1,0 +1,38 @@
+name: Multithreaded Scheduler Test
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Compile C++ program
+        run: g++ -std=c++17 -O2 -Wall -Wextra -pthread pool.cpp -o pool
+
+      - name: Test different worker counts
+        run: |
+          for workers in 1 2 4
+          do
+            echo "Testing $workers worker(s)"
+            ./pool "$workers" < jobs.txt > "result-$workers.txt"
+            cat "result-$workers.txt"
+          done
+
+      - name: Verify scheduling results
+        run: |
+          python3 - <<'PY'
+          for workers in (1, 2, 4):
+              lines = open(f"result-{workers}.txt").read().splitlines()
+              assert lines[0] == "dispatch 2 3 4 1"
+              assert sorted(map(int, lines[1].split()[1:])) == [1, 2, 3, 4]
+              print(f"{workers} worker(s): Test passed")
+          print("All tests passed successfully!")
+          PY
