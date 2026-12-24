@@ -99,6 +99,22 @@ Task completion order and execution time may vary with concurrent execution.
 
 The project uses simulated waiting workloads to demonstrate thread coordination. The measured speedup does not represent CPU-intensive application performance.
 
+## Performance Analysis
+
+| Worker Threads | Execution Time | Speedup |
+|---|---|---|
+| 1 | 120.476 ms | 1.00x |
+| 2 | 80.201 ms | 1.50x |
+| 4 | 80.744 ms | 1.49x |
+
+### Key Results
+
+- Achieved 33.43% reduction in execution time using two worker threads.
+- Successfully verified priority-based dispatch and task completion.
+- Automated compilation and testing using GitHub Actions.
+
+These results represent a single execution using simulated waiting workloads. Performance may vary across systems.
+
 ## Future Improvements
 
 - Real-time task submission
